@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create, preview, print, and download professional invoices." />
+    <title>Invoice Studio</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IS</div>
+        <div>
+          <strong>Invoice Studio</strong>
+          <span>Professional invoicing</span>
+        </div>
+      </div>
+      <button class="button button-secondary" id="resetButton" type="button">New invoice</button>
+    </header>
+
+    <main class="app-layout">
+      <section class="editor-panel" aria-label="Invoice editor">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Invoice editor</p>
+            <h1>Create invoice</h1>
+          </div>
+        </div>
+
+        <form id="invoiceForm">
+          <fieldset>
+            <legend>Invoice details</legend>
+            <div class="form-grid three-columns">
+              <label>
+                Invoice number
+                <input id="invoiceNumber" name="invoiceNumber" type="text" value="INV-001" />
+              </label>
+              <label>
+                Issue date
+                <input id="issueDate" name="issueDate" type="date" />
+              </label>
+              <label>
+                Due date
+                <input id="dueDate" name="dueDate" type="date" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Business details</legend>
+            <div class="form-grid two-columns">
+              <label>
+                Business name
+                <input id="businessName" name="businessName" type="text" placeholder="Your Business" />
+              </label>
+              <label>
+                Email
+                <input id="businessEmail" name="businessEmail" type="email" placeholder="hello@yourbusiness.com" />
+              </label>
+              <label>
+                Phone
+                <input id="businessPhone" name="businessPhone" type="tel" placeholder="+1 555 000 0000" />
+              </label>
+              <label>
+                Tax / registration ID
+                <input id="businessTaxId" name="businessTaxId" type="text" placeholder="Optional" />
+              </label>
+              <label class="full-width">
+                Address
+                <textarea id="businessAddress" name="businessAddress" rows="3" placeholder="Street, city, state, postal code"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Customer details</legend>
+            <div class="form-grid two-columns">
+              <label>
+                Customer name
+                <input id="customerName" name="customerName" type="text" placeholder="Customer or company" />
+              </label>
+              <label>
+                Email
+                <input id="customerEmail" name="customerEmail" type="email" placeholder="customer@example.com" />
+              </label>
+              <label>
+                Phone
+                <input id="customerPhone" name="customerPhone" type="tel" placeholder="+1 555 000 0000" />
+              </label>
+              <label>
+                Purchase order
+                <input id="purchaseOrder" name="purchaseOrder" type="text" placeholder="Optional" />
+              </label>
+              <label class="full-width">
+                Billing address
+                <textarea id="customerAddress" name="customerAddress" rows="3" placeholder="Street, city, state, postal code"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Items</legend>
+            <div class="items-table" id="itemsTable">
+              <div class="item-header" aria-hidden="true">
+                <span>Item / service</span>
+                <span>Qty</span>
+                <span>Price</span>
+                <span>Amount</span>
+                <span></span>
+              </div>
+              <div id="itemRows"></div>
+            </div>
+            <button class="add-button" id="addItemButton" type="button">
+              <span aria-hidden="true">+</span> Add item
+            </button>
+          </fieldset>
+
+          <fieldset>
+            <legend>Totals and notes</legend>
+            <div class="totals-grid">
+              <label class="full-width">
+                Notes
+                <textarea id="notes" name="notes" rows="4" placeholder="Payment terms, bank details, or a thank-you message"></textarea>
+              </label>
+              <div class="calculation-fields">
+                <label>
+                  Currency
+                  <select id="currency" name="currency">
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="CAD">CAD - Canadian Dollar</option>
+                    <option value="AUD">AUD - Australian Dollar</option>
+                    <option value="JPY">JPY - Japanese Yen</option>
+                  </select>
+                </label>
+                <label>
+                  Tax rate (%)
+                  <input id="taxRate" name="taxRate" type="number" min="0" max="100" step="0.01" value="0" />
+                </label>
+                <label>
+                  Discount (%)
+                  <input id="discountRate" name="discountRate" type="number" min="0" max="100" step="0.01" value="0" />
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+
+      <aside class="preview-panel" aria-label="Invoice preview">
+        <div class="preview-toolbar">
+          <span>Live preview</span>
+          <div class="toolbar-actions">
+            <button class="icon-button" id="printButton" type="button" title="Print invoice" aria-label="Print invoice">
+              Print
+            </button>
+            <button class="button button-primary" id="downloadButton" type="button">Download PDF</button>
+          </div>
+        </div>
+
+        <div class="invoice-preview" id="invoicePreview">
+          <header class="invoice-header">
+            <div>
+              <p class="invoice-label">INVOICE</p>
+              <h2 id="previewBusinessName">Your Business</h2>
+            </div>
+            <div class="invoice-meta">
+              <div><span>Invoice</span><strong id="previewInvoiceNumber">INV-001</strong></div>
+              <div><span>Issued</span><strong id="previewIssueDate">-</strong></div>
+              <div><span>Due</span><strong id="previewDueDate">-</strong></div>
+            </div>
+          </header>
+
+          <section class="invoice-addresses">
+            <div>
+              <p class="preview-eyebrow">From</p>
+              <strong id="previewBusinessNameAddress">Your Business</strong>
+              <p id="previewBusinessAddress"></p>
+              <p id="previewBusinessContact"></p>
+              <p id="previewBusinessTaxId"></p>
+            </div>
+            <div>
+              <p class="preview-eyebrow">Bill to</p>
+              <strong id="previewCustomerName">Customer name</strong>
+              <p id="previewCustomerAddress"></p>
+              <p id="previewCustomerContact"></p>
+              <p id="previewPurchaseOrder"></p>
+            </div>
+          </section>
+
+          <div class="preview-items">
+            <div class="preview-item-header">
+              <span>Description</span>
+              <span>Qty</span>
+              <span>Rate</span>
+              <span>Amount</span>
+            </div>
+            <div id="previewItems"></div>
+          </div>
+
+          <section class="invoice-bottom">
+            <div class="invoice-notes">
+              <p class="preview-eyebrow">Notes</p>
+              <p id="previewNotes">Thank you for your business.</p>
+            </div>
+            <div class="invoice-totals">
+              <div><span>Subtotal</span><strong id="previewSubtotal">$0.00</strong></div>
+              <div id="previewDiscountRow"><span>Discount</span><strong id="previewDiscount">-$0.00</strong></div>
+              <div id="previewTaxRow"><span>Tax</span><strong id="previewTax">$0.00</strong></div>
+              <div class="grand-total"><span>Total</span><strong id="previewTotal">$0.00</strong></div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <script src="calculation.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
